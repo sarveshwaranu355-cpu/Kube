@@ -1,0 +1,71 @@
+** Please update the cloudbuild.yaml ***
+ 
+steps:
+
+# Step 1: Build Docker image
+
+- name: 'gcr.io/cloud-builders/docker'
+
+  args:
+
+    - build
+
+    - '-t'
+
+    - 'asia-south1-docker.pkg.dev/citric-kit-489316-g6/ajayartifactrepo11/flask-demo:$SHORT_SHA'
+
+    - '.'
+ 
+# Step 2: Push Docker image to Artifact Registry
+
+- name: 'gcr.io/cloud-builders/docker'
+
+  args:
+
+    - push
+
+    - 'asia-south1-docker.pkg.dev/citric-kit-489316-g6/ajayartifactrepo11/flask-demo:$SHORT_SHA'
+ 
+# Step 3: Update GKE deployment with the new image
+
+- name: 'gcr.io/cloud-builders/kubectl'
+
+  args:
+
+    - set
+
+    - image
+
+    - deployment/flask-deployment
+
+    - flask-container=asia-south1-docker.pkg.dev/citric-kit-489316-g6/ajayartifactrepo11/flask-demo:$SHORT_SHA
+
+  env:
+
+    - 'CLOUDSDK_COMPUTE_REGION=asia-south1'
+
+    - 'CLOUDSDK_CONTAINER_CLUSTER=ajaydemo231cluster-222'
+ 
+# Step 4: Verify rollout
+
+- name: 'gcr.io/cloud-builders/kubectl'
+
+  args:
+
+    - rollout
+
+    - status
+
+    - deployment/flask-deployment
+
+  env:
+
+    - 'CLOUDSDK_COMPUTE_REGION=asia-south1'
+
+    - 'CLOUDSDK_CONTAINER_CLUSTER=ajaydemo231cluster-222'
+ 
+images:
+
+  - 'asia-south1-docker.pkg.dev/citric-kit-489316-g6/ajayartifactrepo11/flask-demo:$SHORT_SHA'
+
+ 
